@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shared on SemPal</title>
-<meta name="description" content="A classmate shared their deadlines or timetable with you on SemPal.">
+<title>Shared module – SemPal</title>
+<meta name="description" content="A classmate shared their module deadlines with you on SemPal.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
 
 <main class="doc wrap" style="padding-top:8px">
   <div class="share-card">
-    <p class="muted" id="sharedWhat" style="margin:0 0 10px">A classmate shared a module with you</p>
+    <p class="muted" style="margin:0 0 10px">A classmate shared a module with you</p>
     <div id="loading" class="muted">Loading…</div>
     <div id="found" class="hidden">
       <div class="mod-code" id="modCode"></div>
@@ -54,29 +54,22 @@
     </div>
   </div>
 
-  <div class="warn hidden" id="inAppHint" style="margin:0 0 14px">
-    <strong>You're viewing this inside <span id="inAppName">another app</span>.</strong>
-    To open SemPal, tap <strong>⋯</strong> or the share icon at the top or bottom of the screen, choose
-    <strong>Open in Safari</strong> (or Open in browser), then tap <strong>Open in SemPal</strong>.
-    Or tap <strong>Open in SemPal</strong> below (it copies the link), then open SemPal yourself and it'll offer to add it.
-  </div>
+  <p class="muted hidden" id="redirecting" aria-live="polite" style="text-align:center"></p>
 
   <div class="actions" id="actions">
     <a class="btn" id="openBtn" href="#">Open in SemPal</a>
-    <div class="warn hidden" id="openHelp" style="margin:0">
-      <strong>App didn't open?</strong> If you don't have SemPal yet, tap <strong>Get SemPal</strong> below. Your link is copied, and SemPal will offer to add it when you open the app.
-      Already have it? Just open SemPal: it'll offer to add it, or go to <strong>Modules → Got a share code from a classmate?</strong> and paste it.
-    </div>
     <a class="btn alt" id="getBtn" href="beta.html">Get SemPal</a>
+    <a class="btn alt hidden" id="appStoreBtn" href="#">Get SemPal on the App Store</a>
+    <a class="btn alt hidden" id="playBtn" href="#">Get SemPal on Google Play</a>
   </div>
 
   <h2 style="border-top:0;padding-top:0">New to SemPal?</h2>
   <ol>
-    <li>Tap <strong>Get SemPal</strong> and install the app. The share link is copied for you.</li>
+    <li>Tap <strong>Get SemPal</strong> and install the app. The code is copied for you.</li>
     <li>Sign up and set up your profile.</li>
-    <li>SemPal offers to add what was shared. If it doesn't, go to <strong>Modules → Got a share code from a classmate?</strong> and paste it.</li>
+    <li>Tap your classmate's link again and it opens in SemPal. Or go to <strong>Modules → Got a share code from a classmate?</strong>, paste the code and tap <strong>Open</strong>.</li>
   </ol>
-  <p class="muted">Already have SemPal? Tap <strong>Open in SemPal</strong>. You'll see what's shared first and choose what to add. It's copied into your app, so nobody can change it after.</p>
+  <p class="muted">Already have SemPal? Tap <strong>Open in SemPal</strong>. You'll see the deadlines first and choose which ones to add. They're copied into your app, so nobody can change them after.</p>
 </main>
 
 <footer class="site"><div class="wrap">
@@ -87,8 +80,14 @@
 <script>
   // Public values: the same ones the app uses. The publishable key is safe to show on a web page.
   var SUPABASE_URL = 'https://vcutinmmbwnmkemdnuob.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_rc71YRmx8-cQpQY85qz7yw_qXuWbCLD';
+  var SUPABASE_KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
   var ANDROID_PACKAGE = 'ie.sempal.app';
+
+  // LAUNCH SWITCH: set to true once SemPal is live on the App Store and Google Play.
+  // Until then, "Get SemPal" goes to the beta page as before, and nobody is sent to a store.
+  var LIVE = false;
+  // The number in the App Store link, from App Store Connect > App Information > Apple ID (e.g. '6738123456')
+  var APP_STORE_ID = 'PASTE_APP_STORE_ID';
 
   var params = new URLSearchParams(location.search);
   var code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -99,66 +98,73 @@
   function show(id) { $(id).classList.remove('hidden'); }
   function hide(id) { $(id).classList.add('hidden'); }
 
-  function copyText(text) {
+  function copyCode() {
     if (!code) return Promise.resolve(false);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      return navigator.clipboard.writeText(code).then(function () { return true; }, function () { return false; });
     }
     try {
       var t = document.createElement('textarea');
-      t.value = text; document.body.appendChild(t); t.select();
+      t.value = code; document.body.appendChild(t); t.select();
       var ok = document.execCommand('copy'); document.body.removeChild(t);
       return Promise.resolve(ok);
     } catch (e) { return Promise.resolve(false); }
   }
-  function copyCode() { return copyText(code); }
-  // The full link: SemPal spots it on the clipboard when opened and offers to add it (iPhone can only
-  // tell that a link is there, not a bare code). Pasting it into "Enter a share code" works too.
-  function copyLink() { return copyText('https://sempal.ie/s?c=' + code); }
+
+  // Store links. Google Play passes the share code through the install, so the app opens the module
+  // after sign-up (the app reads "sempal_share=CODE" from the install referrer).
+  var appStoreUrl = 'https://apps.apple.com/ie/app/sempal/id' + APP_STORE_ID;
+  var playUrl = 'https://play.google.com/store/apps/details?id=' + ANDROID_PACKAGE +
+    (code ? '&referrer=' + encodeURIComponent('sempal_share=' + code) : '');
 
   // Links into the app
   var appLink = 'sempal://share?c=' + code;
-  var fallback = location.origin + '/beta.html';
-  // On Android, Chrome opens the app if it's installed, otherwise goes to the install guide
+  var fallback = LIVE ? playUrl : location.origin + '/beta.html';
+  // On Android, Chrome opens the app if it's installed, otherwise goes to Google Play (or the beta page before launch)
   var androidLink = 'intent://share?c=' + code + '#Intent;scheme=sempal;package=' + ANDROID_PACKAGE +
     ';S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
   $('openBtn').href = isAndroid ? androidLink : appLink;
-  $('getBtn').href = 'beta.html' + (isIOS ? '#iphone' : '');
 
-  // If the app hasn't opened after a moment (e.g. an in-app browser blocked it), show what to do instead.
-  // Copy the link too, so SemPal can offer it when the student opens the app.
-  $('openBtn').addEventListener('click', function () {
-    copyLink();
-    setTimeout(function () {
-      if (!document.hidden && !inApp) show('openHelp');
-    }, 1500);
-  });
+  if (!LIVE) {
+    $('getBtn').href = 'beta.html' + (isIOS ? '#iphone' : '');
+  } else if (isIOS) {
+    $('getBtn').href = appStoreUrl;
+  } else if (isAndroid) {
+    $('getBtn').href = playUrl;
+  } else {
+    // A laptop: no phone to send anywhere, so show both stores
+    hide('getBtn');
+    $('appStoreBtn').href = appStoreUrl;
+    $('playBtn').href = playUrl;
+    show('appStoreBtn');
+    show('playBtn');
+  }
+
+  // Phones without SemPal go straight to their store. (With the app installed, the link opens the
+  // app before this page ever loads.) Add ?stay=1 to the link to see the page instead, for testing.
+  function sendToStore() {
+    if (!LIVE || params.has('stay') || !(isIOS || isAndroid)) return;
+    $('redirecting').textContent = isIOS ? 'Taking you to the App Store\u2026' : 'Opening SemPal\u2026';
+    show('redirecting');
+    // Android: opens SemPal if it's installed after all (some apps open links in their own browser),
+    // otherwise Google Play. iPhone: the App Store, then tapping this link again opens it in SemPal.
+    location.replace(isAndroid ? androidLink : appStoreUrl);
+  }
 
   $('copyBtn').addEventListener('click', function () {
     copyCode().then(function (ok) {
       $('copied').textContent = ok ? 'Copied! Paste it in SemPal under Modules.' : 'Long-press the code to copy it.';
     });
   });
-  // Copy the link on the way to installing, so SemPal can offer it after sign-up
-  $('getBtn').addEventListener('click', function () { copyLink(); });
-
-  // Snapchat, Instagram, TikTok and Facebook open links in their own browser, which can't open other apps
-  var ua = navigator.userAgent;
-  var inApp = /Snapchat/i.test(ua) ? 'Snapchat'
-    : /Instagram/i.test(ua) ? 'Instagram'
-    : /musical_ly|TikTok|BytedanceWebview/i.test(ua) ? 'TikTok'
-    : /FBAN|FBAV/i.test(ua) ? 'Facebook'
-    : null;
-  if (inApp) {
-    $('inAppName').textContent = inApp;
-    show('inAppHint');
-  }
+  // Copy the code on the way to installing, so it's ready to paste after sign-up
+  $('getBtn').addEventListener('click', function () { copyCode(); });
 
   if (!code || code.length !== 6) {
     hide('loading'); show('missing'); hide('openBtn');
   } else {
     $('code').textContent = code;
     show('codeArea');
+    sendToStore();
     fetch(SUPABASE_URL + '/rest/v1/rpc/peek_module_share', {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
@@ -171,10 +177,7 @@
         $('modCode').textContent = data.module_code || '';
         $('modName').textContent = data.module_name || 'Shared module';
         var n = data.count || 0;
-        if (data.kind === 'timetable') $('sharedWhat').textContent = 'A classmate shared their timetable with you';
-        $('modCount').textContent = data.kind === 'timetable'
-          ? n + ' weekly class' + (n === 1 ? '' : 'es')
-          : n + ' upcoming deadline' + (n === 1 ? '' : 's');
+        $('modCount').textContent = n + ' upcoming deadline' + (n === 1 ? '' : 's');
         document.title = (data.module_code || data.module_name || 'Shared module') + ' – SemPal';
         show('found');
       })
@@ -182,7 +185,7 @@
         // Couldn't check the code (e.g. offline): still let them open it in the app
         hide('loading');
         $('modName').textContent = 'Shared module';
-        $('modCount').textContent = 'Open it in SemPal to see what\'s shared.';
+        $('modCount').textContent = 'Open it in SemPal to see the deadlines.';
         show('found');
       });
   }
