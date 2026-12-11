@@ -5,8 +5,8 @@
       "namespace": "android_app",
       "package_name": "ie.sempal.app",
       "sha256_cert_fingerprints": [
-        "PASTE_PLAY_APP_SIGNING_SHA256",
-        "PASTE_UPLOAD_KEY_SHA256"
+        "97:36:91:7B:75:D8:97:48:0D:F4:F8:70:0A:C4:F2:E4:19:5D:31:63:01:F0:BA:A4:ED:66:60:30:7A:DA:A6:CA",
+        "3A:66:04:23:29:25:25:27:C9:27:32:ED:5F:1B:28:B0:97:46:EF:50:9D:E9:62:C2:CB:D1:27:58:87:16:9C:FA"
       ]
     }
   }
