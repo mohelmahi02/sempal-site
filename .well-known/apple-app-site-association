@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["PASTE_TEAM_ID.ie.sempal.app"],
+        "appIDs": ["BZKRPN8SFU.ie.sempal.app"],
         "components": [
           { "/": "/s.html", "comment": "Shared module: /s.html?c=CODE" },
           { "/": "/s/*", "comment": "Shared module, short form: /s/CODE" }
