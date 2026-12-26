@@ -3,39 +3,797 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SemPal – your semester, sorted</title>
-<meta name="description" content="SemPal turns your syllabus into deadlines and keeps your timetable, reminders and class changes in one place.">
+<title>SemPal: your timetable, deadlines and class changes in one app</title>
+<meta name="description" content="SemPal finds every deadline in your module handbooks, keeps your timetable, and lets classmates flag room changes and cancelled lectures. Built in Ireland for students.">
+<meta property="og:title" content="SemPal: your timetable, deadlines and class changes in one app">
+<meta property="og:description" content="Upload your module handbook. SemPal finds every deadline, sits next to your timetable and tells you when a class moves.">
+<meta property="og:image" content="https://sempal.ie/img/screens/home.webp">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#2453E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1220; --surface:#111A2D; --surface2:#16213A; --rule:#1E293B;
+  --text:#E2E8F0; --muted:#94A3B8; --white:#FFFFFF;
+  --blue:#3B82F6; --blue-l:#8AB0FF; --blue-d:#1D4ED8;
+  --orange:#F97316; --orange-l:#FF8A3D; --orange-bg:#2A1A0E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--blue-l)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange-l);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;color:var(--white);letter-spacing:-.025em;line-height:1.02}
+h1{font-size:clamp(44px,6.6vw,84px);font-weight:800;max-width:11ch}
+h2{font-size:clamp(34px,4.6vw,58px);font-weight:800;max-width:16ch}
+h3{font-size:clamp(26px,2.8vw,36px);font-weight:700;line-height:1.08}
+p{max-width:58ch}
+.big{font-size:clamp(18px,1.5vw,21px)}
+.sem{color:var(--blue-l)}.pal{color:var(--orange)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
+.nav .wrap{height:76px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.brand img{width:38px;height:38px;border-radius:10px}
+.links{display:flex;align-items:center;gap:30px}
+.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15.5px}
+.links a:hover{color:var(--white)}
+.links .get{background:var(--orange);color:#1A0E04;padding:10px 18px;border-radius:999px}
+.links .get:hover{background:var(--orange-l);color:#1A0E04}
+.menu{display:none;background:var(--surface2);color:var(--white);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:84px 0 0}
+.hero::before{content:"";position:absolute;right:-12%;top:-30%;width:75%;height:150%;background:radial-gradient(closest-side,rgba(59,130,246,.30),rgba(59,130,246,0));pointer-events:none}
+.hero::after{content:"";position:absolute;left:-20%;bottom:-40%;width:60%;height:100%;background:radial-gradient(closest-side,rgba(249,115,22,.14),rgba(249,115,22,0));pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;position:relative;z-index:1}
+.hero .lede{color:var(--muted);margin:24px 0 34px}
+.stores{display:flex;flex-wrap:wrap;gap:12px}
+.store{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#0B1220;text-decoration:none;padding:11px 20px 11px 16px;border-radius:16px;min-width:186px}
+.store:hover{background:#FFE7D6}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;font-size:11.5px;line-height:1.1;color:#55617A}
+.store b{display:block;font-size:18px;line-height:1.2;font-weight:700}
+.store.soon{cursor:default}.store.soon:hover{background:#fff}
+.ticks{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 96px;font-size:15.5px;color:var(--text)}
+.ticks li{display:flex;align-items:center;gap:8px}
+.ticks li::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6L13 6.5' stroke='%231A0E04' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.stage{position:relative;height:600px}
+.ph{position:absolute;width:280px;border-radius:46px;background:#05080F;padding:10px;box-shadow:0 0 0 1px #24324F,0 40px 70px -24px rgba(0,0,0,.8)}
+.ph img{border-radius:36px}
+.ph.a{left:4%;bottom:-120px;transform:rotate(-7deg)}
+.ph.b{right:2%;bottom:-60px;transform:rotate(5deg);z-index:2}
+.note{position:absolute;z-index:3;display:flex;gap:11px;align-items:flex-start;width:272px;padding:12px 14px;border-radius:20px;background:rgba(30,41,63,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2C3B5C;color:var(--text);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);font-size:13.5px;line-height:1.38;opacity:0;transform:translateY(-10px) scale(.98);animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.note img{width:32px;height:32px;border-radius:8px;flex:none}
+.note b{display:flex;justify-content:space-between;color:var(--white);font-size:13.5px}
+.note b small{font-weight:500;color:var(--muted);font-size:12px}
+.note.n1{right:-24px;top:40px;animation-delay:1.1s}
+.note.n2{left:-36px;top:210px;animation-delay:1.7s}
+.note.n3{right:30px;top:360px;animation-delay:2.3s}
+@keyframes pop{to{opacity:1;transform:none}}
+.strip{background:var(--orange);color:#1A0E04;position:relative;z-index:4}
+.strip .wrap{display:flex;align-items:center;gap:14px 40px;flex-wrap:wrap;padding-top:20px;padding-bottom:20px}
+.strip p{font-weight:600;font-size:15px;margin:0}
+.strip ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 36px}
+.strip li{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;letter-spacing:-.01em}
+
+/* three things */
+.three{padding:120px 0 40px}
+.three .intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px}
+.three .intro p{color:var(--muted)}
+.feature{display:grid;grid-template-columns:1fr 1fr;border-radius:32px;overflow:hidden;margin-bottom:24px;min-height:480px;border:1px solid var(--rule)}
+.feature .copy{padding:56px 56px 48px;display:flex;flex-direction:column;justify-content:center}
+.feature .copy p{margin-top:16px;font-size:18px;color:var(--muted)}
+.feature .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.feature ul{list-style:none;margin-top:22px;display:grid;gap:10px;font-weight:500;color:var(--text)}
+.feature li{display:flex;gap:10px;align-items:flex-start}
+.feature li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:10px;flex:none;background:var(--accent)}
+.feature .shot{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:48px 40px 0}
+.feature .shot .frame{width:270px;border-radius:40px 40px 0 0;background:#05080F;padding:10px 10px 0;box-shadow:0 0 0 1px #24324F,0 -20px 50px -20px rgba(0,0,0,.6)}
+.feature .shot .frame img{border-radius:31px 31px 0 0}
+.f-dead{--accent:var(--orange);background:var(--orange-bg);border-color:#4A2A12}
+.f-dead .tag{background:var(--orange);color:#1A0E04}
+.f-dead .shot{background:linear-gradient(160deg,#F97316,#C2410C)}
+.f-time{--accent:var(--blue);background:#0F1C36;border-color:#1E3361}
+.f-time .tag{background:var(--blue);color:#fff}
+.f-time .shot{background:linear-gradient(160deg,#3B82F6,#1D4ED8)}
+.f-time .copy{order:2}
+.f-alert{--accent:var(--orange-l);background:var(--surface);border-color:var(--rule)}
+.f-alert .tag{background:var(--white);color:#0B1220}
+.f-alert .shot{background:linear-gradient(160deg,#1E293B,#0F172A)}
+.free{display:inline-block;margin-left:4px;font-size:12px;font-weight:700;background:rgba(11,18,32,.85);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
+
+/* how */
+.how{padding:96px 0}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px;counter-reset:n}
+.steps li{counter-increment:n;padding-top:22px;border-top:3px solid var(--rule)}
+.steps li::before{content:counter(n);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:56px;line-height:1;color:var(--orange);display:block;margin-bottom:14px}
+.steps h4{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;color:var(--white);letter-spacing:-.015em}
+.steps p{color:var(--muted);margin-top:8px}
+.platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.platforms span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--rule);color:var(--text)}
+
+/* reviews */
+.reviews{background:#080D18;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:110px 0}
+.reviews .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.reviews .head p{color:var(--muted)}
+.lead-q{margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:40px;border-radius:28px;background:linear-gradient(135deg,#1D4ED8,#3B82F6)}
+.lead-q img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px var(--orange)}
+.lead-q blockquote{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(22px,2.5vw,32px);font-weight:700;line-height:1.25;letter-spacing:-.015em;color:#fff;max-width:36ch}
+.lead-q cite{display:block;margin-top:14px;font-style:normal;color:#DCE7FF;font-size:16px}
+.lead-q cite b{color:#fff}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+.q{background:var(--surface);border:1px solid var(--rule);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.q blockquote{color:var(--text);font-size:16.5px;line-height:1.55;flex:1}
+.q figcaption{display:flex;align-items:center;gap:12px;font-size:14.5px}
+.q figcaption b{display:block;color:#fff}
+.q figcaption span{color:var(--muted)}
+.q figcaption .av{color:#0B1220}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px}
+
+/* pricing */
+.pricing{padding:110px 0}
+.pricing .head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.pricing .head p{color:var(--muted);margin-top:16px}
+.switch{display:inline-flex;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px}
+.switch button{border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted);padding:10px 18px;border-radius:999px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--white);color:#0B1220}
+.switch .save{font-size:12px;background:var(--orange);color:#1A0E04;padding:2px 7px;border-radius:999px;margin-left:6px}
+.plans{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;margin-top:48px;align-items:stretch}
+.plan{border-radius:28px;padding:40px;display:flex;flex-direction:column}
+.plan.free-p{background:var(--surface);border:1px solid var(--rule)}
+.plan.prem{background:linear-gradient(150deg,#1D4ED8,#3B82F6);color:#fff;position:relative}
+.plan .name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;color:#fff}
+.plan .amt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:64px;letter-spacing:-.04em;line-height:1;margin-top:18px;color:#fff}
+.plan .per{font-size:15px;color:var(--muted);margin-top:6px}
+.plan.prem .per{color:#DCE7FF}
+.plan ul{list-style:none;display:grid;gap:12px;margin:28px 0 32px}
+.plan li{display:flex;gap:11px;align-items:flex-start}
+.plan li::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;margin-top:3px;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l2.9 2.9 6-6' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.plan.prem li::before{background-color:var(--orange);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l2.9 2.9 6-6' stroke='%231A0E04' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan .sub{font-size:14px;font-weight:700;color:#DCE7FF;margin-top:24px}
+.badge{position:absolute;top:-14px;right:32px;background:var(--orange);color:#1A0E04;font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:999px;transform:rotate(3deg)}
+.cta{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;font-weight:700;font-size:16px;padding:14px 22px;border-radius:999px;text-decoration:none}
+.free-p .cta{border:2px solid var(--muted);color:#fff}
+.free-p .cta:hover{border-color:#fff}
+.prem .cta{background:var(--orange);color:#1A0E04}
+.prem .cta:hover{background:var(--orange-l)}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px;color:var(--muted);font-size:15px}
+.small b{display:block;color:#fff}
+
+/* founders */
+.founders{padding:0 0 110px}
+.founders .box{background:var(--surface);border:1px solid var(--rule);border-radius:32px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+.founders .box p{font-size:18px;margin-top:16px;color:var(--muted)}
+.people{display:grid;gap:20px}
+.person{display:flex;align-items:center;gap:18px;background:var(--surface2);border:1px solid var(--rule);border-radius:22px;padding:16px 20px}
+.person .pic{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;color:#fff;background:var(--blue)}
+.person b{display:block;font-size:18px;color:#fff}
+.person span{display:block;color:var(--muted);font-size:14.5px}
+.person a{font-weight:600;font-size:14.5px}
+
+/* faq */
+.faq{padding:0 0 110px}
+.faq .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:56px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq details:first-child{border-top:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;padding:22px 48px 22px 0;font-weight:700;font-size:18px;color:#fff;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:15px;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--blue-l);display:grid;place-items:center;font-size:22px;font-weight:600;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--orange);color:#1A0E04}
+.faq details p{padding:0 0 22px;color:var(--muted)}
+
+/* end */
+.end{position:relative;overflow:hidden;background:linear-gradient(135deg,#1D4ED8,#2563EB 55%,#3B82F6)}
+.end::before{content:"";position:absolute;left:-10%;bottom:-40%;width:60%;height:140%;background:radial-gradient(closest-side,rgba(249,115,22,.35),rgba(249,115,22,0))}
+.end .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative}
+.end .copy{padding:100px 0}
+.end h2{max-width:14ch}
+.end p{color:#DCE7FF;margin:18px 0 32px;font-size:19px}
+.end .phone{align-self:end;justify-self:center;width:270px;border-radius:44px 44px 0 0;background:#05080F;padding:10px 10px 0;transform:translateY(40px) rotate(-4deg);box-shadow:0 -20px 60px -20px rgba(0,0,0,.6)}
+.end .phone img{border-radius:35px 35px 0 0}
+
+footer{background:var(--bg);color:var(--muted);padding:60px 0 40px;font-size:15px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer .brand{font-size:22px}
+footer h4{color:#fff;font-size:15px;margin-bottom:12px;font-family:Figtree,sans-serif}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--orange-l)}
+footer .legal{margin-top:44px;padding-top:22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px}
+
+
+.hb-wrap{align-items:center!important;padding:48px 40px!important;position:relative}
+.hb{background:#fff;color:#2E3748;border-radius:6px;padding:22px 20px 16px;width:100%;max-width:430px;transform:rotate(-2deg);box-shadow:0 30px 50px -20px rgba(0,0,0,.45);font-size:13.5px}
+.hb-doc{display:flex;justify-content:space-between;color:#5F6878;font-size:12px;border-bottom:1px solid #D9DEE7;padding-bottom:8px;margin-bottom:12px}
+.hb h4{font-family:"Bricolage Grotesque",sans-serif;color:#14213D;font-size:17px;margin-bottom:10px}
+.hb table{width:100%;border-collapse:collapse}
+.hb th{text-align:left;font-weight:600;color:#5F6878;font-size:12px;padding:5px 8px 5px 0;border-bottom:1.5px solid #14213D}
+.hb td{padding:8px 8px 8px 0;border-bottom:1px solid #E3E7EF;vertical-align:top;color:#2E3748}
+.hb td:nth-child(2){color:#5F6878;white-space:nowrap}
+.hb td:last-child{white-space:nowrap}
+.hb mark{background:linear-gradient(transparent 12%,#FFE45C 12%,#FFE45C 88%,transparent 88%);color:#14213D;padding:0 3px;margin:0 -3px}
+.hb-note{position:absolute;right:28px;bottom:30px;display:flex;gap:10px;align-items:flex-start;width:250px;padding:11px 13px;border-radius:18px;background:rgba(30,41,63,.96);border:1px solid #2C3B5C;color:#E2E8F0;font-size:13px;line-height:1.38;box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.hb-note img{width:30px;height:30px;border-radius:7px;flex:none}
+.hb-note b{display:flex;justify-content:space-between;color:#fff;font-size:13px}
+.hb-note b small{font-weight:500;color:#94A3B8;font-size:11.5px}
+@media (max-width:560px){.hb td:nth-child(2),.hb th:nth-child(2){display:none}.hb-note{position:static;margin-top:18px;width:auto}.hb-wrap{flex-direction:column;padding:28px 20px!important}}
+
+@media (prefers-reduced-motion:reduce){.note{animation:none;opacity:1;transform:none}.faq summary::after{transition:none}}
+@media (max-width:1000px){
+  .hero .wrap,.three .intro,.feature,.founders .box,.faq .wrap,.end .wrap,.plans,.small{grid-template-columns:1fr}
+  .stage{height:520px;max-width:520px;width:100%;margin:0 auto}
+  .ticks{margin-bottom:24px}
+  .note.n2,.note.n3{display:none}
+  .note.n1{right:0;top:0}
+  .ph{width:240px}
+  .f-time .copy{order:0}
+  .feature .copy{padding:40px 32px 24px}
+  .feature{min-height:0}
+  .steps{grid-template-columns:1fr}
+  .qgrid{grid-template-columns:1fr 1fr}
+  .lead-q{grid-template-columns:1fr;padding:32px}
+  .founders .box{padding:36px 28px}
+  .end .copy{padding:80px 0 20px}
+  footer .cols{grid-template-columns:1fr 1fr}
+  .links{display:none;position:absolute;top:76px;left:16px;right:16px;background:var(--surface);border:1px solid var(--rule);flex-direction:column;align-items:flex-start;padding:22px;border-radius:20px;gap:16px}
+  .links.open{display:flex}
+  .menu{display:block}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .ph.a{display:none}
+  .ph.b{right:50%;transform:translateX(50%) rotate(3deg)}
+  .stage{height:470px}
+  .plan{padding:30px}
+  .plan .amt{font-size:52px}
+  .qgrid{grid-template-columns:1fr}
+}
+
+/* ===== Light theme: used only when the phone or computer is set to light mode. Dark is the default. ===== */
+@media (prefers-color-scheme: light){
+
+:root{
+  --blue:#2453E0; --blue-deep:#1A3FB8; --navy:#0E1A38; --paper:#FFFFFF; --mist:#EEF2FB;
+  --text:#2B3447; --muted:#5D6679; --rule:#DCE2EE;
+  --yellow:#FFD83D; --coral:#FF6B4A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;color:var(--navy);letter-spacing:-.025em;line-height:1.02}
+h1{font-size:clamp(44px,6.6vw,84px);font-weight:800;max-width:11ch}
+h2{font-size:clamp(34px,4.6vw,58px);font-weight:800;max-width:16ch}
+h3{font-size:clamp(26px,2.8vw,36px);font-weight:700;line-height:1.08}
+p{max-width:58ch}
+.big{font-size:clamp(18px,1.5vw,21px)}
+
+/* nav */
+.nav{position:absolute;top:0;left:0;right:0;z-index:10}
+.nav .wrap{height:84px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.links{display:flex;align-items:center;gap:30px}
+.links a{color:rgba(255,255,255,.88);text-decoration:none;font-weight:600;font-size:15.5px}
+.links a:hover{color:#fff}
+.links .get{background:var(--yellow);color:var(--navy);padding:10px 18px;border-radius:999px}
+.links .get:hover{background:#fff;color:var(--navy)}
+.menu{display:none;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;padding:150px 0 0}
+.hero::before{content:"";position:absolute;right:-10%;top:-20%;width:70%;height:140%;background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;position:relative}
+.hero h1{color:#fff}
+.hero .lede{color:#DCE5FF;margin:24px 0 34px}
+.stores{display:flex;flex-wrap:wrap;gap:12px}
+.store{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--navy);text-decoration:none;padding:11px 20px 11px 16px;border-radius:16px;min-width:186px}
+.store:hover{background:var(--yellow)}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;font-size:11.5px;line-height:1.1;color:var(--muted)}
+.store b{display:block;font-size:18px;line-height:1.2;font-weight:700}
+.store.soon{cursor:default}.store.soon:hover{background:#fff}
+.ticks{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 96px;font-size:15.5px;color:#DCE5FF}
+.ticks li{display:flex;align-items:center;gap:8px}
+.ticks li::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6L13 6.5' stroke='%230E1A38' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.stage{position:relative;height:600px}
+.ph{position:absolute;width:280px;border-radius:46px;background:#0B1226;padding:10px;box-shadow:0 40px 70px -24px rgba(4,12,48,.7)}
+.ph img{border-radius:36px}
+.ph.a{left:4%;bottom:-120px;transform:rotate(-7deg)}
+.ph.b{right:2%;bottom:-60px;transform:rotate(5deg);z-index:2}
+.note{position:absolute;z-index:3;display:flex;gap:11px;align-items:flex-start;width:272px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.96);color:var(--text);box-shadow:0 18px 40px -14px rgba(4,12,48,.55);font-size:13.5px;line-height:1.38;opacity:0;transform:translateY(-10px) scale(.98);animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.note img{width:32px;height:32px;border-radius:8px;flex:none}
+.note b{display:flex;justify-content:space-between;color:var(--navy);font-size:13.5px}
+.note b small{font-weight:500;color:var(--muted);font-size:12px}
+.note.n1{right:-24px;top:40px;animation-delay:1.1s}
+.note.n2{left:-36px;top:210px;animation-delay:1.7s}
+.note.n3{right:30px;top:360px;animation-delay:2.3s}
+@keyframes pop{to{opacity:1;transform:none}}
+.strip{background:var(--yellow);color:var(--navy);position:relative;z-index:4}
+.strip .wrap{display:flex;align-items:center;gap:14px 40px;flex-wrap:wrap;padding-top:20px;padding-bottom:20px}
+.strip p{font-weight:600;font-size:15px;margin:0}
+.strip ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 36px}
+.strip li{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;letter-spacing:-.01em}
+
+/* three things */
+.three{padding:120px 0 40px}
+.three .intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px}
+.three .intro p{color:var(--muted)}
+.feature{display:grid;grid-template-columns:1fr 1fr;border-radius:32px;overflow:hidden;margin-bottom:24px;min-height:480px}
+.feature .copy{padding:56px 56px 48px;display:flex;flex-direction:column;justify-content:center}
+.feature .copy p{margin-top:16px;font-size:18px}
+.feature .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.feature ul{list-style:none;margin-top:22px;display:grid;gap:10px;font-weight:500}
+.feature li{display:flex;gap:10px;align-items:flex-start}
+.feature li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:10px;flex:none;background:currentColor;opacity:.6}
+.feature .shot{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:48px 40px 0}
+.feature .shot .frame{width:270px;border-radius:40px 40px 0 0;background:#0B1226;padding:10px 10px 0;box-shadow:0 -20px 50px -20px rgba(4,12,48,.45)}
+.feature .shot .frame img{border-radius:31px 31px 0 0}
+.f-dead{background:var(--yellow)}
+.f-dead .tag{background:var(--navy);color:var(--yellow)}
+.f-dead .copy p,.f-dead li{color:#3A3410}
+.f-dead .shot{background:#FFE77A}
+.f-time{background:var(--mist)}
+.f-time .tag{background:var(--blue);color:#fff}
+.f-time .copy p,.f-time li{color:var(--text)}
+.f-time .shot{background:#DCE5F8}
+.f-time .copy{order:2}
+.f-alert{background:var(--navy)}
+.f-alert h3{color:#fff}
+.f-alert .tag{background:var(--coral);color:#fff}
+.f-alert .copy p,.f-alert li{color:#C9D2E6}
+.f-alert .shot{background:#16244A}
+.free{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.9);color:var(--navy);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.f-dead .free{background:var(--navy);color:var(--yellow)}
+
+/* how */
+.how{padding:96px 0}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px;counter-reset:n}
+.steps li{counter-increment:n;padding-top:22px;border-top:3px solid var(--navy)}
+.steps li::before{content:counter(n);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:56px;line-height:1;color:var(--blue);display:block;margin-bottom:14px}
+.steps h4{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;color:var(--navy);letter-spacing:-.015em}
+.steps p{color:var(--muted);margin-top:8px}
+.platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.platforms span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--mist);color:var(--navy)}
+
+/* reviews */
+.reviews{background:var(--navy);color:#fff;padding:110px 0}
+.reviews h2{color:#fff}
+.reviews .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.reviews .head p{color:#AEB9D4}
+.lead-q{margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:40px;border-radius:28px;background:var(--blue)}
+.lead-q img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px var(--yellow)}
+.lead-q blockquote{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(22px,2.5vw,32px);font-weight:700;line-height:1.25;letter-spacing:-.015em;color:#fff;max-width:36ch}
+.lead-q cite{display:block;margin-top:14px;font-style:normal;color:#DCE5FF;font-size:16px}
+.lead-q cite b{color:#fff}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+.q{background:#16244A;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.q blockquote{color:#E6EBF7;font-size:16.5px;line-height:1.55;flex:1}
+.q figcaption{display:flex;align-items:center;gap:12px;font-size:14.5px}
+.q figcaption b{display:block;color:#fff}
+.q figcaption span{color:#9EAACA}
+.q figcaption .av{color:var(--navy)}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;color:var(--navy)}
+
+/* pricing */
+.pricing{padding:110px 0}
+.pricing .head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.pricing .head p{color:var(--muted);margin-top:16px}
+.switch{display:inline-flex;background:var(--mist);border-radius:999px;padding:4px}
+.switch button{border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted);padding:10px 18px;border-radius:999px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.switch .save{font-size:12px;background:var(--yellow);color:var(--navy);padding:2px 7px;border-radius:999px;margin-left:6px}
+.plans{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;margin-top:48px;align-items:stretch}
+.plan{border-radius:28px;padding:40px;display:flex;flex-direction:column}
+.plan.free-p{background:var(--mist)}
+.plan.prem{background:var(--blue);color:#fff;position:relative}
+.plan .name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;color:var(--navy)}
+.plan.prem .name{color:#fff}
+.plan .amt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:64px;letter-spacing:-.04em;line-height:1;margin-top:18px;color:var(--navy)}
+.plan.prem .amt{color:#fff}
+.plan .per{font-size:15px;color:var(--muted);margin-top:6px}
+.plan.prem .per{color:#DCE5FF}
+.plan ul{list-style:none;display:grid;gap:12px;margin:28px 0 32px}
+.plan li{display:flex;gap:11px;align-items:flex-start}
+.plan li::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;margin-top:3px;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l2.9 2.9 6-6' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.plan.prem li::before{background-color:var(--yellow);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l2.9 2.9 6-6' stroke='%230E1A38' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan .sub{font-size:14px;font-weight:700;color:var(--muted);margin-top:24px}
+.plan.prem .sub{color:#DCE5FF}
+.badge{position:absolute;top:-14px;right:32px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:999px;transform:rotate(3deg)}
+.cta{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;font-weight:700;font-size:16px;padding:14px 22px;border-radius:999px;text-decoration:none}
+.free-p .cta{border:2px solid var(--navy);color:var(--navy)}
+.prem .cta{background:var(--yellow);color:var(--navy)}
+.prem .cta:hover{background:#fff}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px;color:var(--muted);font-size:15px}
+.small b{display:block;color:var(--navy)}
+
+/* founders */
+.founders{padding:0 0 110px}
+.founders .box{background:var(--mist);border-radius:32px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+.founders .box p{font-size:18px;margin-top:16px}
+.people{display:grid;gap:20px}
+.person{display:flex;align-items:center;gap:18px;background:#fff;border-radius:22px;padding:16px 20px}
+.person .pic{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;color:#fff;background:var(--blue)}
+.person b{display:block;font-size:18px;color:var(--navy)}
+.person span{display:block;color:var(--muted);font-size:14.5px}
+.person a{font-weight:600;font-size:14.5px}
+
+/* faq */
+.faq{padding:0 0 110px}
+.faq .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:56px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq details:first-child{border-top:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;padding:22px 48px 22px 0;font-weight:700;font-size:18px;color:var(--navy);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:15px;width:34px;height:34px;border-radius:50%;background:var(--mist);color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:600;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--yellow);color:var(--navy)}
+.faq details p{padding:0 0 22px;color:var(--muted)}
+
+/* end */
+.end{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.end::before{content:"";position:absolute;left:-10%;bottom:-40%;width:60%;height:140%;background:radial-gradient(closest-side,rgba(255,216,61,.22),rgba(255,216,61,0))}
+.end .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative}
+.end .copy{padding:100px 0}
+.end h2{color:#fff;max-width:14ch}
+.end p{color:#DCE5FF;margin:18px 0 32px;font-size:19px}
+.end .phone{align-self:end;justify-self:center;width:270px;border-radius:44px 44px 0 0;background:#0B1226;padding:10px 10px 0;transform:translateY(40px) rotate(-4deg);box-shadow:0 -20px 60px -20px rgba(4,12,48,.6)}
+.end .phone img{border-radius:35px 35px 0 0}
+
+footer{background:var(--navy);color:#AEB9D4;padding:60px 0 40px;font-size:15px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer .brand{font-size:22px}
+footer h4{color:#fff;font-size:15px;margin-bottom:12px;font-family:Figtree,sans-serif}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a{color:#AEB9D4;text-decoration:none}footer a:hover{color:var(--yellow)}
+footer .legal{margin-top:44px;padding-top:22px;border-top:1px solid #23325C;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px}
+
+
+.hb-wrap{align-items:center!important;padding:48px 40px!important;position:relative}
+.hb{background:#fff;color:#2E3748;border-radius:6px;padding:22px 20px 16px;width:100%;max-width:430px;transform:rotate(-2deg);box-shadow:0 30px 50px -20px rgba(0,0,0,.45);font-size:13.5px}
+.hb-doc{display:flex;justify-content:space-between;color:#5F6878;font-size:12px;border-bottom:1px solid #D9DEE7;padding-bottom:8px;margin-bottom:12px}
+.hb h4{font-family:"Bricolage Grotesque",sans-serif;color:#14213D;font-size:17px;margin-bottom:10px}
+.hb table{width:100%;border-collapse:collapse}
+.hb th{text-align:left;font-weight:600;color:#5F6878;font-size:12px;padding:5px 8px 5px 0;border-bottom:1.5px solid #14213D}
+.hb td{padding:8px 8px 8px 0;border-bottom:1px solid #E3E7EF;vertical-align:top;color:#2E3748}
+.hb td:nth-child(2){color:#5F6878;white-space:nowrap}
+.hb td:last-child{white-space:nowrap}
+.hb mark{background:linear-gradient(transparent 12%,#FFE45C 12%,#FFE45C 88%,transparent 88%);color:#14213D;padding:0 3px;margin:0 -3px}
+.hb-note{position:absolute;right:28px;bottom:30px;display:flex;gap:10px;align-items:flex-start;width:250px;padding:11px 13px;border-radius:18px;background:rgba(30,41,63,.96);border:1px solid #2C3B5C;color:#E2E8F0;font-size:13px;line-height:1.38;box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.hb-note img{width:30px;height:30px;border-radius:7px;flex:none}
+.hb-note b{display:flex;justify-content:space-between;color:#fff;font-size:13px}
+.hb-note b small{font-weight:500;color:#94A3B8;font-size:11.5px}
+@media (max-width:560px){.hb td:nth-child(2),.hb th:nth-child(2){display:none}.hb-note{position:static;margin-top:18px;width:auto}.hb-wrap{flex-direction:column;padding:28px 20px!important}}
+
+@media (prefers-reduced-motion:reduce){.note{animation:none;opacity:1;transform:none}.faq summary::after{transition:none}}
+@media (max-width:1000px){
+  .hero{padding-top:120px}
+  .hero .wrap,.three .intro,.feature,.founders .box,.faq .wrap,.end .wrap,.plans,.small{grid-template-columns:1fr}
+  .stage{height:520px;max-width:520px;width:100%;margin:0 auto}
+  .ticks{margin-bottom:24px}
+  .note.n2,.note.n3{display:none}
+  .note.n1{right:0;top:0}
+  .ph{width:240px}
+  .f-time .copy{order:0}
+  .feature .copy{padding:40px 32px 24px}
+  .feature{min-height:0}
+  .steps{grid-template-columns:1fr}
+  .qgrid{grid-template-columns:1fr 1fr}
+  .lead-q{grid-template-columns:1fr;padding:32px}
+  .founders .box{padding:36px 28px}
+  .end .copy{padding:80px 0 20px}
+  footer .cols{grid-template-columns:1fr 1fr}
+  .links{display:none;position:absolute;top:84px;left:16px;right:16px;background:var(--navy);flex-direction:column;align-items:flex-start;padding:22px;border-radius:20px;gap:16px}
+  .links.open{display:flex}
+  .menu{display:block}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .ph.a{display:none}
+  .ph.b{right:50%;transform:translateX(50%) rotate(3deg)}
+  .stage{height:470px}
+  .plan{padding:30px}
+  .plan .amt{font-size:52px}
+  .qgrid{grid-template-columns:1fr}
+}
+
+.sem{color:#fff}
+}
+</style>
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="./"><img src="img/icon.png" alt=""><span class="word"><span class="sem">Sem</span><span class="pal">Pal</span></span></a>
-  <nav><a href="beta.html">Beta</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
-</div></header>
 
-<div class="wrap">
-  <section class="hero">
-    <img src="img/icon.png" alt="SemPal logo">
-    <h1>Your semester, sorted.</h1>
-    <p class="lead">Upload your syllabus and SemPal finds every deadline. Add your timetable once, and get reminders and class changes from your classmates in one place.</p>
-    <a class="btn" href="beta.html">Join the beta</a>
-    <a class="btn alt" href="mailto:hello@sempal.ie">Get in touch</a>
-  </section>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/icon.png" alt=""><span><span class="sem">Sem</span><span class="pal">Pal</span></span></a>
+    <button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
+    <nav class="links" id="links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="get" href="#get">Get the app</a>
+    </nav>
+  </div>
+</header>
 
-  <section class="features">
-    <div class="feature"><h3><span class="dot"></span>Syllabus to deadlines</h3><p>Snap a photo or upload a PDF or Word file. SemPal pulls out the assignments and dates.</p></div>
-    <div class="feature"><h3><span class="dot"></span>Your timetable</h3><p>Add it from a calendar link, a PDF or a screenshot. See today's classes at a glance.</p></div>
-    <div class="feature"><h3><span class="dot"></span>Reminders</h3><p>Get a nudge before things are due, on the days that suit you.</p></div>
-    <div class="feature"><h3><span class="dot"></span>Class alerts</h3><p>Room changed? Class cancelled? Classmates can flag it, and everyone in the class hears about it.</p></div>
-  </section>
-</div>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Your whole college week in one app.</h1>
+      <p class="lede big">SemPal finds every deadline in your module handbooks, keeps your timetable, and tells you when a class moves or is cancelled. Built in Ireland by students.</p>
+      <div class="stores" id="get">
+        <a class="store" data-store="ios" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.21-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.79 2.24 1.12-.05 1.54-.72 2.89-.72 1.35 0 1.73.72 2.91.7 1.2-.02 1.96-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.33-.9-2.35-3.56zM14.15 6.02c.62-.75 1.03-1.78.92-2.82-.89.04-1.97.59-2.6 1.34-.57.66-1.07 1.72-.94 2.73.99.08 2-.5 2.62-1.25z"/></svg>
+          <span><small class="s1">Download on the</small><b>App Store</b></span>
+        </a>
+        <a class="store" data-store="android" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00A7D0" d="M3.6 2.3 13.4 12 3.6 21.7c-.3-.2-.5-.6-.5-1.1V3.4c0-.5.2-.9.5-1.1z"/><path fill="#F5B800" d="m16.7 8.7-3.3 3.3 3.3 3.3 3.8-2.2c1-.6 1-1.6 0-2.2z"/><path fill="#FF3A44" d="M16.7 15.3 13.4 12l-9.8 9.7c.4.4 1 .4 1.7 0z"/><path fill="#00C060" d="M16.7 8.7 5.3 2.2c-.7-.4-1.3-.4-1.7.1l9.8 9.7z"/></svg>
+          <span><small class="s1">Get it on</small><b>Google Play</b></span>
+        </a>
+      </div>
+      <ul class="ticks"><li>First month of Premium free</li><li>No card needed</li><li>Works with any college</li></ul>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="ph a"><img src="img/screens/calendar.webp" alt=""></div>
+      <div class="ph b"><img src="img/screens/home.webp" alt=""></div>
+      <div class="note n1"><img src="img/icon.png" alt=""><div><b>SemPal <small>now</small></b>7 deadlines found in COMP3021 Module Handbook</div></div>
+      <div class="note n2"><img src="img/icon.png" alt=""><div><b>Class alert <small>2m ago</small></b>Thursday's lab has moved to room C204</div></div>
+      <div class="note n3"><img src="img/icon.png" alt=""><div><b>Due tomorrow <small>9:00</small></b>Lab 1: Building your first screen, 17:00</div></div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="wrap"><p>Tested by students at</p><ul><li>ATU</li><li>University of Galway</li><li>TUS</li><li>Hibernia College</li></ul></div>
+  </div>
+</section>
 
-<footer class="site"><div class="wrap">
-  <span>© 2026 SemPal · Made in Ireland</span>
-  <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:support@sempal.ie">support@sempal.ie</a></span>
-</div></footer>
+<section class="three" id="features">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Three things you'll stop worrying about.</h2>
+      <p class="big">Deadlines buried in handbooks, a timetable that changes every week, and finding out a lecture was cancelled after you've walked across campus.</p>
+    </div>
+
+    <article class="feature f-dead">
+      <div class="copy">
+        <span class="tag">Deadlines</span>
+        <h3>Upload a handbook. Get every due date.</h3>
+        <p>SemPal reads your module handbooks and pulls out each assignment, lab, quiz and exam, then reminds you before they're due.</p>
+        <ul><li>PDF, Word file or a photo of the page</li><li>Check the list before anything is added</li><li>New deadlines from Moodle, Canvas, Brightspace or Blackboard</li></ul>
+      </div>
+      <div class="shot hb-wrap">
+        <div class="hb" aria-label="Example page from a module handbook">
+          <div class="hb-doc"><span>COMP3021 Module Handbook</span><span>Page 14 of 38</span></div>
+          <h4>Assessment schedule</h4>
+          <table>
+            <thead><tr><th>Assessment</th><th>Weight</th><th>Due</th></tr></thead>
+            <tbody>
+              <tr><td>Lab 1: Building your first screen</td><td>10%</td><td><mark>Fri 12 Feb, 17:00</mark></td></tr>
+              <tr><td>Lab 2: Lists, navigation and storage</td><td>10%</td><td><mark>Fri 26 Feb, 17:00</mark></td></tr>
+              <tr><td>Project proposal</td><td>15%</td><td><mark>Fri 5 Mar, 17:00</mark></td></tr>
+              <tr><td>Final project and demo</td><td>40%</td><td><mark>Week 12</mark></td></tr>
+              <tr><td>Written exam</td><td>25%</td><td>Exam period</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hb-note"><img src="img/icon.png" alt=""><div><b>SemPal <small>now</small></b>7 deadlines found and added to your calendar</div></div>
+      </div>
+    </article>
+
+    <article class="feature f-time">
+      <div class="copy">
+        <span class="tag">Timetable <span class="free">Free</span></span>
+        <h3>Your classes, not everyone else's.</h3>
+        <p>Add your timetable with your college's calendar link or a photo. SemPal shows only your own modules and lab groups, right next to your deadlines.</p>
+        <ul><li>Day, week and month views</li><li>Reminders before each class</li><li>Share it with a classmate using a six-letter code</li></ul>
+      </div>
+      <div class="shot"><div class="frame"><img src="img/screens/calendar.webp" alt="SemPal weekly timetable" loading="lazy"></div></div>
+    </article>
+
+    <article class="feature f-alert">
+      <div class="copy">
+        <span class="tag">Class alerts <span class="free">Free</span></span>
+        <h3>Know about room changes before you leave the house.</h3>
+        <p>Anyone in your class can flag a moved room, a cancelled lecture or a late start, and everyone else gets a notification straight away.</p>
+        <ul><li>Alerts are anonymous</li><li>Report anything wrong, and block a classmate's alerts</li><li>Only students in the same class see them</li></ul>
+      </div>
+      <div class="shot"><div class="frame"><img src="img/screens/alert.webp" alt="A class alert in SemPal" loading="lazy"></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>Set up in about five minutes.</h2>
+    <ol class="steps">
+      <li><h4>Sign up and pick your college</h4><p>Choose your college and course. Your first month of Premium starts straight away, with no card needed.</p></li>
+      <li><h4>Add your timetable and handbooks</h4><p>Paste your timetable link or take a photo, then upload each module handbook.</p><div class="platforms"><span>Moodle</span><span>Canvas</span><span>Brightspace</span><span>Blackboard</span></div></li>
+      <li><h4>Let SemPal keep track</h4><p>You'll get reminders before deadlines and alerts when something changes. Open the app whenever you want to see your week.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="head">
+      <h2>Students who tested it don't want to go back.</h2>
+      <p class="big">What our testers said after a semester with SemPal.</p>
+    </div>
+    <figure class="lead-q">
+      <img src="img/people/dario.webp" alt="Dario">
+      <div>
+        <blockquote>"Since getting SemPal, it's been a game changer. Everything I need is right there, and I don't have to worry about forgetting when something is due."</blockquote>
+        <cite><b>Dario</b>, final year Software Development, ATU Galway</cite>
+      </div>
+    </figure>
+    <div class="qgrid">
+      <figure class="q"><blockquote>"I was going from app to app organising everything. I'm notified for each change, deadline and assignment due. If you're not a user, I'd strongly recommend you become one."</blockquote><figcaption><img class="av" src="img/people/jay.webp" alt=""><div><b>Jay</b><span>3rd year Business</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"My timetable was split into different groups, but the app set me a timetable with only my group's modules, which was really helpful."</blockquote><figcaption><img class="av" src="img/people/etnik.webp" alt=""><div><b>Etnik</b><span>2nd year Global Commerce, University of Galway</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"Before using SemPal, I was always checking different platforms to make sure I wasn't missing anything. It saves me time and makes managing college a lot less stressful."</blockquote><figcaption><span class="av" style="background:#34D399">R</span><div><b>Rasheed</b><span>2nd year Sport with Business, ATU Sligo</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"I'm usually all over the place with deadlines, especially being in final year, so having everything in one place was really handy. The app is really clean and easy to use."</blockquote><figcaption><span class="av" style="background:#A78BFA">Z</span><div><b>Zain</b><span>4th year Computing and Digital Media, ATU Galway</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"The college timetable and deadlines are available with the click of a button, and the reminders ensured that I always stayed on track."</blockquote><figcaption><span class="av" style="background:#F9A8D4">S</span><div><b>Sophie</b><span>4th year, Hibernia College</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"Coming towards the end of the semester, assignments were piling up. SemPal helped me submit what was needed with little to no confusion."</blockquote><figcaption><span class="av" style="background:#7DD3FC">K</span><div><b>Kaden</b><span>3rd year Sports Development and Performance, TUS</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"SemPal has been useful in my college life. It builds structure, which I think every student needs."</blockquote><figcaption><img class="av" src="img/people/juve.webp" alt=""><div><b>Juve</b><span>Final year Law (LLB), University of Galway</span></div></figcaption></figure>
+      <figure class="q"><blockquote>"Very easy to read, with all your information in separate sections. Being notified about deadlines and seeing them easily helps a lot."</blockquote><figcaption><span class="av" style="background:#FDBA74">N</span><div><b>Niall</b><span>4th year Construction Management, TUS</span></div></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Start free. Premium is €4 a month.</h2>
+        <p class="big">Every new account gets a month of Premium for free. After that, stay on Free or subscribe.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Billing period">
+        <button type="button" data-plan="m" aria-pressed="true">Monthly</button>
+        <button type="button" data-plan="s" aria-pressed="false">Every 6 months <span class="save">Save 29%</span></button>
+      </div>
+    </div>
+    <div class="plans">
+      <div class="plan free-p">
+        <span class="name">Free</span>
+        <span class="amt">€0</span>
+        <span class="per">Always free</span>
+        <ul>
+          <li>Your timetable (link or photo) and calendar</li>
+          <li>Class reminders</li>
+          <li>Class alerts from classmates</li>
+          <li>Share modules and timetables</li>
+          <li>Add deadlines and classes yourself</li>
+          <li>Timetable checked once a day</li>
+        </ul>
+        <a class="cta" href="#get">Get started</a>
+      </div>
+      <div class="plan prem">
+        <span class="badge">First month free</span>
+        <span class="name">Premium</span>
+        <span class="amt" id="amt">€4.00</span>
+        <span class="per" id="per">a month, renews automatically</span>
+        <span class="sub">Everything in Free, plus:</span>
+        <ul style="margin-top:14px">
+          <li>Upload module handbooks, unlimited</li>
+          <li>Deadlines from Moodle, Canvas, Brightspace or Blackboard</li>
+          <li>Deadline reminders</li>
+          <li>Alerts when deadlines or classes change</li>
+          <li>Notices for brief releases and quiz openings</li>
+          <li>Timetable and college deadlines checked every few hours</li>
+        </ul>
+        <a class="cta" href="#get">Start your free month</a>
+      </div>
+    </div>
+    <div class="small">
+      <div><b>The free month</b>Starts when you sign up and includes 2 handbook uploads. Nothing is charged when it ends, and you never enter a card for it.</div>
+      <div><b>If you subscribe</b>You pay in the app through the App Store or Google Play. Premium renews automatically every month or every 6 months until you cancel, which you can do any time in your phone's subscription settings. Prices include VAT.</div>
+    </div>
+  </div>
+</section>
+
+<section class="founders" id="about">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>Made by two ATU grads.</h2>
+        <p>We're Mohammad and Johnson. We both studied Computing in Software Development at ATU, and keeping track of handbooks, Moodle, timetable changes and group chats felt like a second course.</p>
+        <p>We built SemPal after our final year so the next students wouldn't have to. If something doesn't work for your course, email <a href="mailto:support@sempal.ie">support@sempal.ie</a> and one of us will reply.</p>
+      </div>
+      <div class="people">
+        <div class="person"><img class="pic" src="img/people/moh.webp" alt="Mohammad Elmahi"><div><b>Mohammad Elmahi</b><span>Co-founder</span><a href="https://ie.linkedin.com/in/mohammad-elmahi" rel="noopener">LinkedIn</a></div></div>
+        <div class="person"><img class="pic" src="img/people/johnson.webp" alt="Johnson Mununkum"><div><b>Johnson Mununkum</b><span>Co-founder</span><a href="https://www.linkedin.com/in/johnson-mununkum-138a2929b" rel="noopener">LinkedIn</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Does SemPal work with my college?</summary><p>Handbook uploads work with any college, because SemPal reads the file itself. If your college uses Moodle, Canvas, Brightspace or Blackboard, Premium can also bring in deadlines from it. You can add your timetable with your college's calendar link or a photo.</p></details>
+      <details><summary>Do I need a card for the free month?</summary><p>No. The free month starts when you sign up and doesn't turn into a paid plan by itself. When it ends, you choose whether to subscribe.</p></details>
+      <details><summary>Is SemPal on Android?</summary><p>Yes. SemPal is on iPhone from 18 January, and Android is starting with early access. Tap "Join early access" to sign up, and you'll get the app from Google Play before it's open to everyone.</p></details>
+      <details><summary>How do I cancel Premium?</summary><p>On iPhone, go to Settings, tap your name, then Subscriptions. On Android, open Google Play, tap your profile, then Payments and subscriptions. Premium keeps working until the end of the period you've paid for.</p></details>
+      <details><summary>What happens to my deadlines if I don't subscribe?</summary><p>Nothing is deleted. Your deadlines, classes and calendar stay in your account, and the free features keep working.</p></details>
+      <details><summary>Can SemPal get a date wrong?</summary><p>It can, especially with unusual handbook layouts. That's why it shows you everything it found before adding it, and marks anything it isn't sure about. Check important dates with your lecturer.</p></details>
+      <details><summary>Who can see my class alerts?</summary><p>Only students in the same class, and they don't see who posted. You can report an alert that's wrong or abusive, and block a classmate's alerts.</p></details>
+      <details><summary>What happens to my data?</summary><p>It's stored in the EU and used only to run SemPal. We don't sell it. You can delete your account and everything in it from your profile in the app. The <a href="privacy.html">privacy policy</a> has the details.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <div class="copy">
+      <h2>Start Semester 2 sorted.</h2>
+      <p>Free to download. Timetable and class alerts are free, and your first month of Premium is included.</p>
+      <div class="stores">
+        <a class="store" data-store="ios" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.21-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.79 2.24 1.12-.05 1.54-.72 2.89-.72 1.35 0 1.73.72 2.91.7 1.2-.02 1.96-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.33-.9-2.35-3.56zM14.15 6.02c.62-.75 1.03-1.78.92-2.82-.89.04-1.97.59-2.6 1.34-.57.66-1.07 1.72-.94 2.73.99.08 2-.5 2.62-1.25z"/></svg>
+          <span><small class="s1">Download on the</small><b>App Store</b></span>
+        </a>
+        <a class="store" data-store="android" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00A7D0" d="M3.6 2.3 13.4 12 3.6 21.7c-.3-.2-.5-.6-.5-1.1V3.4c0-.5.2-.9.5-1.1z"/><path fill="#F5B800" d="m16.7 8.7-3.3 3.3 3.3 3.3 3.8-2.2c1-.6 1-1.6 0-2.2z"/><path fill="#FF3A44" d="M16.7 15.3 13.4 12l-9.8 9.7c.4.4 1 .4 1.7 0z"/><path fill="#00C060" d="M16.7 8.7 5.3 2.2c-.7-.4-1.3-.4-1.7.1l9.8 9.7z"/></svg>
+          <span><small class="s1">Get it on</small><b>Google Play</b></span>
+        </a>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true"><img src="img/screens/home.webp" alt=""></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="./"><img src="img/icon.png" alt=""><span><span class="sem">Sem</span><span class="pal">Pal</span></span></a><p style="margin-top:12px;max-width:34ch">Timetable, deadlines and class alerts for students in Ireland.</p></div>
+      <div><h4>App</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="mailto:support@sempal.ie">support@sempal.ie</a></li><li><a href="#about">About us</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of use</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 SemPal. Made in Ireland.</span><span>Apple and App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</span></div>
+  </div>
+</footer>
+
+<script>
+/* Paste the store links here on launch day */
+const APP_STORE_URL = "";
+const PLAY_STORE_URL = "";
+/* Until Android is on Google Play, paste the Google Group link for Android early access here */
+const ANDROID_EARLY_ACCESS_URL = "https://groups.google.com/g/sempal-android";
+
+document.querySelectorAll('.store').forEach(a => {
+  if (a.dataset.store === 'android' && !PLAY_STORE_URL) {
+    a.querySelector('.s1').textContent = 'Android';
+    a.querySelector('b').textContent = 'Join early access';
+    if (ANDROID_EARLY_ACCESS_URL) { a.href = ANDROID_EARLY_ACCESS_URL; a.target = '_blank'; a.rel = 'noopener'; }
+    else { a.classList.add('soon'); a.removeAttribute('href'); a.querySelector('b').textContent = 'Early access soon'; }
+    return;
+  }
+  const url = a.dataset.store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
+  if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+  else { a.classList.add('soon'); a.removeAttribute('href'); a.querySelector('.s1').textContent = 'From 18 January on the'; }
+});
+const plans = { m: ['€4.00', 'a month, renews automatically'], s: ['€16.99', 'every 6 months (€2.83 a month), renews automatically'] };
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const [a, p] = plans[b.dataset.plan];
+  document.getElementById('amt').textContent = a;
+  document.getElementById('per').textContent = p;
+}));
+const menu = document.querySelector('.menu'), links = document.getElementById('links');
+menu.addEventListener('click', () => { const o = links.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { links.classList.remove('open'); menu.setAttribute('aria-expanded', false); }));
+</script>
 </body>
 </html>
