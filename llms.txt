@@ -1,0 +1,33 @@
+# SemPal
+
+> SemPal is a mobile app for college and university students in Ireland and the UK. It finds every deadline in your module handbooks, keeps your timetable, and tells you when a class moves or is cancelled. Built in Ireland by two ATU Software Development graduates.
+
+- Website: https://sempal.ie
+- Platforms: iPhone (App Store, from 18 January 2027). Android is in early access: https://groups.google.com/g/sempal-android
+- Available in: Ireland and the United Kingdom
+- Works with: any college. Handbook uploads work everywhere; timetables can be added from a college calendar link or a photo, screenshot or PDF; deadlines can also come from Moodle, Canvas, Brightspace or Blackboard calendars.
+- Contact: support@sempal.ie
+
+## What it does
+
+- Upload a module handbook or syllabus (PDF, Word file or photo). SemPal reads it and adds every assignment, lab, quiz and exam date to your calendar, with reminders.
+- Add your timetable once. SemPal shows only your own modules and labs and reminds you before each class.
+- Class alerts: anyone in your class can flag a room change, a cancelled lecture or a late start, and classmates in the same class are notified. Alerts are anonymous to other students, can be marked "Not true" or reported, and abusive users can be blocked.
+- Share a module's deadlines with classmates using a six-letter code.
+
+## Pricing
+
+- Free: timetable (from a calendar link or a photo, checked once a day), class reminders, class alerts, module sharing, adding deadlines and classes yourself.
+- SemPal Premium: €4.00 a month, or €16.99 every 6 months (about €2.83 a month). Prices include VAT. Both renew automatically until cancelled in the App Store or Google Play.
+- Premium adds unlimited handbook uploads, Moodle/Canvas/Brightspace/Blackboard deadlines, deadline reminders, alerts when deadlines or classes change, notices when briefs are released or quizzes open, and timetable and college deadlines checked every few hours.
+- Every new account gets the first month of Premium free, including 2 handbook uploads. No card needed.
+
+## Privacy
+
+- Data is hosted in the EU (Ireland). SemPal does not sell data or show ads.
+- Privacy policy: https://sempal.ie/privacy.html
+- Terms: https://sempal.ie/terms.html
+
+## Founders
+
+- Mohammad Elmahi and Johnson Mununkum, BSc (Hons) Computing in Software Development, Atlantic Technological University (ATU).

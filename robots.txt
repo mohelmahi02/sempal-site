@@ -1,0 +1,5 @@
+# SemPal welcomes search engines and AI assistants.
+User-agent: *
+Allow: /
+
+Sitemap: https://sempal.ie/sitemap.xml
